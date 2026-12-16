@@ -37,9 +37,10 @@ h1 span{display:block}
 .anim .stage{height:100vh;height:100svh;grid-template-rows:auto 1fr;padding-top:5vh}
 .anim .steps{display:grid}
 .anim .steps li{grid-area:1/1}
-.brands{background:var(--amber);white-space:nowrap;overflow:hidden;padding:20px 0;font:800 clamp(24px,4vw,44px) Unbounded,sans-serif}
-.brands div{display:inline-block}
-.brands span{margin-right:56px}
+.brands{background:var(--amber);overflow:hidden;padding:20px 0;text-align:center;font:800 clamp(24px,4vw,44px) Unbounded,sans-serif}
+.brands span{display:inline-block;margin:0 28px}
+.brands.run{white-space:nowrap;text-align:left}
+.brands.run div{display:inline-block}
 .points{padding:90px 20px}
 .points ul{list-style:none;padding:0;background:var(--white);border-radius:24px;overflow:hidden}
 .points li{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px 20px;align-items:center;padding:18px 24px;border-bottom:1px solid var(--steel)}
@@ -166,7 +167,11 @@ if (window.gsap && window.ScrollTrigger) {
       .from(".ripple", { scale: 0, opacity: 0, transformOrigin: "50% 50%", duration: 1, stagger: .15, ease: "power2.out" }, "<")
       .from("h1 span", { x: -60, autoAlpha: 0, stagger: .12, duration: .6 }, "<");
     gsap.to(".wave", { xPercent: -25, duration: 6, ease: "none", repeat: -1 });
-    gsap.to(".brands div", { xPercent: -35, ease: "none", scrollTrigger: { trigger: ".brands", scrub: 1 } });
+    // бегущая строка: две одинаковые половины, каждая шире экрана, сдвиг на -50% незаметен
+    const brands = document.querySelector(".brands"), row = brands.firstElementChild, names = row.innerHTML;
+    row.innerHTML = names.repeat(6);
+    brands.classList.add("run");
+    gsap.to(row, { xPercent: -50, duration: 40, ease: "none", repeat: -1 });
 
     gsap.set(steps.slice(1), { autoAlpha: 0 });
     gsap.set(".new", { y: 150 });
@@ -200,7 +205,7 @@ if (window.gsap && window.ScrollTrigger) {
       .to(".stick", { y: 0, duration: .35 })
       .to({}, { duration: .3 });
 
-    return () => process.classList.remove("anim");
+    return () => { process.classList.remove("anim"); brands.classList.remove("run"); row.innerHTML = names; };
   });
 }
 </script>
