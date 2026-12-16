@@ -161,11 +161,6 @@ if (window.gsap && window.ScrollTrigger) {
     const steps = gsap.utils.toArray(".steps li");
     process.classList.add("anim");
 
-    gsap.timeline()
-      .from(".drop", { y: -420, duration: .9, ease: "power2.in" })
-      .to(".drop", { scaleY: .86, scaleX: 1.1, transformOrigin: "50% 100%", duration: .12, yoyo: true, repeat: 1 })
-      .from(".ripple", { scale: 0, opacity: 0, transformOrigin: "50% 50%", duration: 1, stagger: .15, ease: "power2.out" }, "<")
-      .from("h1 span", { x: -60, autoAlpha: 0, stagger: .12, duration: .6 }, "<");
     gsap.to(".wave", { xPercent: -25, duration: 6, ease: "none", repeat: -1 });
     // бегущая строка: две одинаковые половины, каждая шире экрана, сдвиг на -50% незаметен
     const brands = document.querySelector(".brands"), row = brands.firstElementChild, names = row.innerHTML;
