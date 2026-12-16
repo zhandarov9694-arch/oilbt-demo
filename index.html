@@ -34,9 +34,7 @@ h1 span{display:block}
 .steps li{padding:14px 0}
 .steps h3{font-size:clamp(20px,2.6vw,30px);color:var(--amber);margin-bottom:8px}
 .stage svg{width:100%;max-height:66vh;max-height:66svh}
-.anim .stage{height:100vh;height:100svh;grid-template-rows:auto 1fr;padding-top:5vh}
-.anim .steps{display:grid}
-.anim .steps li{grid-area:1/1}
+.stage{padding-top:60px;padding-bottom:60px}
 .brands{background:var(--amber);overflow:hidden;padding:20px 0;text-align:center;font:800 clamp(24px,4vw,44px) Unbounded,sans-serif}
 .brands span{display:inline-block;margin:0 28px}
 .brands.run{white-space:nowrap;text-align:left}
@@ -50,8 +48,10 @@ footer{font-size:13px;padding:0 20px 40px;opacity:.75}
  .hero{grid-template-columns:1fr;min-height:0}
  .hero svg{max-height:230px}
  .stage{grid-template-columns:1fr;gap:8px;align-content:start}
- .anim .stage{grid-template-rows:auto auto 1fr}
- .anim .stage svg{max-height:48svh;min-height:0}
+ .stage{padding-top:36px;padding-bottom:36px}
+ .steps li{padding:6px 0}
+ .steps p{font-size:15px}
+ .stage svg{max-height:44svh}
  .points li{grid-template-columns:1fr auto}
  .points li span{grid-row:2;font-size:14px}
  header .btn{padding:9px 14px;font-size:14px}
@@ -173,7 +173,7 @@ if (window.gsap && window.ScrollTrigger) {
     brands.classList.add("run");
     gsap.to(row, { xPercent: -50, duration: 40, ease: "none", repeat: -1 });
 
-    gsap.set(steps.slice(1), { autoAlpha: 0 });
+    gsap.set(steps.slice(1), { opacity: .5 });
     gsap.set(".new", { y: 150 });
     gsap.set(".splash", { y: 150 });
     gsap.set(".can", { x: -70, svgOrigin: "118 48" });
@@ -181,8 +181,10 @@ if (window.gsap && window.ScrollTrigger) {
     gsap.to(".new", { x: -80, duration: 1.4, ease: "none", repeat: -1 });
     gsap.fromTo(".bit", { y: 0, autoAlpha: 1 }, { y: -26, autoAlpha: 0, duration: .5, ease: "power1.out", stagger: { each: .16, repeat: -1 } });
     gsap.set(".old", { y: 0 });
-    const show = i => gsap.timeline().to(steps[i - 1], { autoAlpha: 0, duration: .2 }).to(steps[i], { autoAlpha: 1, duration: .2 });
-    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".stage", start: "top top", end: "+=3200", pin: true, scrub: .6 } })
+    const show = i => gsap.timeline().to(steps[i - 1], { opacity: .5, duration: .2 }).to(steps[i], { opacity: 1, duration: .2 });
+    // играет сама по кругу, пока блок на экране; прокручивать не нужно
+    const cycle = gsap.timeline({ defaults: { ease: "none" }, repeat: -1, repeatDelay: 2, paused: true })
+      .set(".pour", { transformOrigin: "50% 0%" })
       .to(".drain", { opacity: 1, duration: .1 })
       .to(".old", { y: 150, duration: 1 })
       .to(".drain", { opacity: 0, duration: .1 })
@@ -204,6 +206,9 @@ if (window.gsap && window.ScrollTrigger) {
       .to(".stick", { y: -36, duration: .35 })
       .to(".stick", { y: 0, duration: .35 })
       .to({}, { duration: .3 });
+
+    cycle.timeScale(.75);
+    ScrollTrigger.create({ trigger: ".stage", start: "top 70%", end: "bottom 30%", onToggle: self => self.isActive ? cycle.play() : cycle.pause() });
 
     return () => { process.classList.remove("anim"); brands.classList.remove("run"); row.innerHTML = names; };
   });
