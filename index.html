@@ -99,16 +99,27 @@ footer{font-size:13px;padding:0 20px 40px;opacity:.75}
       <li><h3>Заливаем свежее</h3><p>Масло под ваш двигатель: Mobil, Castrol, Shell и другие.</p></li>
       <li><h3>Проверяем уровень</h3><p>Щуп показывает норму, можно ехать.</p></li>
     </ol>
-    <svg viewBox="0 0 440 460" role="img" aria-label="Схема замены масла в поддоне двигателя">
+    <svg viewBox="0 -90 440 550" role="img" aria-label="Схема замены масла в поддоне двигателя">
       <defs><clipPath id="pan"><path d="M62 150H338V350q0 30-30 30H92q-30 0-30-30Z"/></clipPath></defs>
-      <rect class="pour" x="112" y="62" width="16" height="316" rx="8" fill="#f0a615" opacity="0"/>
       <rect class="drain" x="192" y="380" width="16" height="80" rx="8" fill="#8a5a22" opacity="0"/>
+      <rect x="62" y="150" width="276" height="230" fill="#07183a" clip-path="url(#pan)"/>
+      <path class="pour" d="M115 46q5-6 10 0L127 385H113Z" fill="#f0a615" opacity="0"/>
       <g clip-path="url(#pan)">
-        <rect x="62" y="150" width="276" height="230" fill="#07183a"/>
         <rect class="old" x="62" y="235" width="276" height="160" fill="#3a2410"/>
-        <rect class="new" x="62" y="235" width="276" height="160" fill="#f0a615"/>
+        <path class="new" d="M-20 235q20 -7 40 0t40 0q20 -7 40 0t40 0q20 -7 40 0t40 0q20 -7 40 0t40 0q20 -7 40 0t40 0q20 -7 40 0t40 0V400H-20Z" fill="#f0a615"/>
+      </g>
+      <g class="splash" opacity="0" fill="#ffd47a">
+        <ellipse cx="120" cy="236" rx="24" ry="6"/>
+        <circle class="bit" cx="108" cy="232" r="4"/><circle class="bit" cx="133" cy="232" r="5"/><circle class="bit" cx="120" cy="230" r="3"/>
       </g>
       <path d="M62 150H338V350q0 30-30 30H92q-30 0-30-30ZM96 150V62h48v88" fill="none" stroke="#e9eef3" stroke-width="8" stroke-linejoin="round"/>
+      <g class="can" opacity="0">
+        <path d="M94 66L118 48" stroke="#e9eef3" stroke-width="11" stroke-linecap="round"/>
+        <rect x="36" y="56" width="70" height="86" rx="12" fill="#d3222a"/>
+        <path d="M46 56v-12h34v12" fill="none" stroke="#d3222a" stroke-width="9"/>
+        <rect x="46" y="80" width="50" height="36" rx="6" fill="#fff"/>
+        <path d="M71 86c6 9 10 13 10 17a10 10 0 0 1-20 0c0-4 4-8 10-17Z" fill="#f0a615"/>
+      </g>
       <circle cx="200" cy="382" r="11" fill="#d3222a"/>
       <g class="filter"><rect x="346" y="238" width="56" height="96" rx="10" fill="#d3222a"/><path d="M346 262h56M346 286h56M346 310h56" stroke="#fff" stroke-width="4" opacity=".6"/></g>
       <g class="stick">
@@ -172,9 +183,14 @@ if (window.gsap && window.ScrollTrigger) {
 
     gsap.set(steps.slice(1), { autoAlpha: 0 });
     gsap.set(".new", { y: 150 });
+    gsap.set(".splash", { y: 150 });
+    gsap.set(".can", { x: -70, svgOrigin: "118 48" });
+    gsap.set(".pour", { opacity: 1, scaleY: 0, transformOrigin: "50% 0%" });
+    gsap.to(".new", { x: -80, duration: 1.4, ease: "none", repeat: -1 });
+    gsap.fromTo(".bit", { y: 0, autoAlpha: 1 }, { y: -26, autoAlpha: 0, duration: .5, ease: "power1.out", stagger: { each: .16, repeat: -1 } });
     gsap.set(".old", { y: 0 });
     const show = i => gsap.timeline().to(steps[i - 1], { autoAlpha: 0, duration: .2 }).to(steps[i], { autoAlpha: 1, duration: .2 });
-    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".stage", start: "top top", end: "+=2600", pin: true, scrub: .6 } })
+    gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".stage", start: "top top", end: "+=3200", pin: true, scrub: .6 } })
       .to(".drain", { opacity: 1, duration: .1 })
       .to(".old", { y: 150, duration: 1 })
       .to(".drain", { opacity: 0, duration: .1 })
@@ -182,9 +198,16 @@ if (window.gsap && window.ScrollTrigger) {
       .to(".filter", { x: 80, autoAlpha: 0, duration: .4 })
       .to(".filter", { x: 0, autoAlpha: 1, duration: .4 })
       .add(show(2))
-      .to(".pour", { opacity: 1, duration: .1 })
-      .to(".new", { y: 0, duration: 1 })
-      .to(".pour", { opacity: 0, duration: .1 })
+      .to(".can", { x: 0, autoAlpha: 1, duration: .3 })
+      .to(".can", { rotation: 62, duration: .35, ease: "power1.inOut" })
+      .to(".pour", { scaleY: 1, duration: .35, ease: "power1.in" })
+      .to(".splash", { autoAlpha: 1, duration: .1 })
+      .to(".new", { y: 0, duration: 1.8, ease: "power1.inOut" })
+      .to(".splash", { y: 0, duration: 1.8, ease: "power1.inOut" }, "<")
+      .to(".can", { rotation: 0, duration: .35, ease: "power1.inOut" })
+      .to(".pour", { scaleY: 0, transformOrigin: "50% 100%", duration: .35, immediateRender: false }, "<")
+      .to(".splash", { autoAlpha: 0, duration: .2 })
+      .to(".can", { x: -70, autoAlpha: 0, duration: .3 })
       .add(show(3))
       .to(".stick", { y: -36, duration: .35 })
       .to(".stick", { y: 0, duration: .35 })
